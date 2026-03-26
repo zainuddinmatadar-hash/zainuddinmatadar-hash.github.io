@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Visualization | Portfolio</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        body {
+            background: #000000;
+            color: #00D4FF;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #00B4CC 0%, #0099BB 100%);
+        }
+
+        .visualization-container {
+            padding: 40px 0;
+        }
+
+        .chart-section {
+            background: rgba(10, 20, 40, 0.8);
+            border: 2px solid #00B4CC;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 20px rgba(0, 180, 204, 0.2);
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .chart-button {
+            padding: 10px 20px;
+            background: transparent;
+            color: #00D4FF;
+            border: 2px solid #00D4FF;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .chart-button:hover {
+            background: rgba(0, 212, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .chart-button.active {
+            background: linear-gradient(135deg, #00B4CC, #0099BB);
+            color: white;
+            border-color: #00FF88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            height: 400px;
+            margin-bottom: 2rem;
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+
+        .statistics-section {
+            background: rgba(10, 20, 40, 0.8);
+            border: 2px solid #00FF88;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .statistics-section h2 {
+            font-size: 2rem;
+            color: #00FF88;
+            margin-bottom: 2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: #00FF88;
+            transform: translateY(-5px);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: #00D4FF;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            color: #00FF88;
+            font-weight: 800;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #00D4FF;
+            position: relative;
+            padding-bottom: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #00B4CC, #0099BB);
+            border-radius: 2px;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #00B4CC 0%, #0099BB 100%);
+        }
+
+        #explosion-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @media (max-width: 768px) {
+            .chart-controls {
+                flex-direction: column;
+            }
+
+            .chart-button {
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="explosion-container"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="../index.html" style="color: white; text-decoration: none; font-weight: 600;">← Back to Portfolio</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../index.html#projects">Projects</a></li>
+                <li><a href="../index.html#about">About</a></li>
+                <li><a href="../index.html#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="visualization-container">
+        <div class="container">
+            <h1 class="section-title">Data Visualization Dashboard</h1>
+
+            <!-- Chart Section -->
+            <div class="chart-section">
+                <div class="chart-controls">
+                    <button class="chart-button active" onclick="changeChartType('line')">Line Chart</button>
+                    <button class="chart-button" onclick="changeChartType('bar')">Bar Chart</button>
+                    <button class="chart-button" onclick="changeChartType('scatter')">Scatter Plot</button>
+                    <button class="chart-button" onclick="changeChartType('bubble')">Bubble Chart</button>
+                    <button class="chart-button" onclick="changeChartType('doughnut')">Doughnut Chart</button>
+                </div>
+
+                <div class="canvas-wrapper">
+                    <canvas id="dataChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            <div class="statistics-section">
+                <h2>Dataset Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Records</div>
+                        <div class="stat-value" id="stat-count">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">X - Mean</div>
+                        <div class="stat-value" id="stat-x-mean">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Y - Mean</div>
+                        <div class="stat-value" id="stat-y-mean">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">X - Std Dev</div>
+                        <div class="stat-value" id="stat-x-stddev">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Y - Std Dev</div>
+                        <div class="stat-value" id="stat-y-stddev">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">X - Min / Max</div>
+                        <div class="stat-value" id="stat-x-range">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Y - Min / Max</div>
+                        <div class="stat-value" id="stat-y-range">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">X - Median</div>
+                        <div class="stat-value" id="stat-x-median">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Y - Median</div>
+                        <div class="stat-value" id="stat-y-median">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Computer Science Portfolio. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script>
+    <script>
+        let chartInstance = null;
+        let currentChartType = 'line';
+        let csvData = [];
+
+        // Fetch and parse CSV data
+        async function loadCSVData() {
+            try {
+                const response = await fetch('./fictional_graph_data.csv');
+                const csvText = await response.text();
+                const lines = csvText.trim().split('\n');
+                
+                // Skip header
+                for (let i = 1; i < lines.length; i++) {
+                    const [x, y] = lines[i].split(',');
+                    csvData.push({
+                        x: parseFloat(x),
+                        y: parseFloat(y)
+                    });
+                }
+
+                initializeChart();
+                calculateStatistics();
+            } catch (error) {
+                console.error('Error loading CSV:', error);
+            }
+        }
+
+        function getChartConfig() {
+            const xValues = csvData.map(d => d.x);
+            const yValues = csvData.map(d => d.y);
+
+            const configs = {
+                line: {
+                    type: 'line',
+                    data: {
+                        labels: xValues,
+                        datasets: [{
+                            label: 'Y Values',
+                            data: yValues,
+                            borderColor: '#00D4FF',
+                            backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#00FF88',
+                            pointBorderColor: '#00D4FF',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }]
+                    }
+                },
+                bar: {
+                    type: 'bar',
+                    data: {
+                        labels: xValues,
+                        datasets: [{
+                            label: 'Y Values',
+                            data: yValues,
+                            backgroundColor: 'rgba(0, 180, 204, 0.8)',
+                            borderColor: '#00FF88',
+                            borderWidth: 2,
+                            borderRadius: 5
+                        }]
+                    }
+                },
+                scatter: {
+                    type: 'scatter',
+                    data: {
+                        datasets: [{
+                            label: 'Data Points',
+                            data: csvData,
+                            backgroundColor: 'rgba(0, 255, 136, 0.7)',
+                            borderColor: '#00D4FF',
+                            borderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }]
+                    }
+                },
+                bubble: {
+                    type: 'bubble',
+                    data: {
+                        datasets: [{
+                            label: 'Bubble Data',
+                            data: csvData.map((d, i) => ({
+                                x: d.x,
+                                y: d.y,
+                                r: 5 + (d.y / 5)
+                            })),
+                            backgroundColor: 'rgba(0, 180, 204, 0.6)',
+                            borderColor: '#00FF88',
+                            borderWidth: 2
+                        }]
+                    }
+                },
+                doughnut: {
+                    type: 'doughnut',
+                    data: {
+                        labels: xValues.map(x => `X: ${x}`),
+                        datasets: [{
+                            data: yValues,
+                            backgroundColor: [
+                                'rgba(0, 212, 255, 0.8)',
+                                'rgba(0, 180, 204, 0.8)',
+                                'rgba(0, 255, 136, 0.8)',
+                                'rgba(0, 200, 150, 0.8)',
+                                'rgba(0, 170, 170, 0.8)',
+                                'rgba(0, 140, 190, 0.8)',
+                                'rgba(0, 230, 100, 0.8)',
+                                'rgba(50, 200, 150, 0.8)',
+                                'rgba(100, 180, 180, 0.8)',
+                                'rgba(0, 240, 120, 0.8)',
+                                'rgba(0, 190, 160, 0.8)',
+                                'rgba(30, 210, 140, 0.8)',
+                                'rgba(60, 190, 170, 0.8)',
+                                'rgba(0, 220, 130, 0.8)',
+                                'rgba(80, 170, 190, 0.8)',
+                                'rgba(0, 200, 140, 0.8)',
+                                'rgba(40, 220, 120, 0.8)',
+                                'rgba(0, 160, 180, 0.8)',
+                                'rgba(20, 230, 110, 0.8)',
+                                'rgba(100, 190, 160, 0.8)'
+                            ],
+                            borderColor: '#000000',
+                            borderWidth: 2
+                        }]
+                    }
+                }
+            };
+
+            return configs[currentChartType];
+        }
+
+        function initializeChart() {
+            const ctx = document.getElementById('dataChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const config = getChartConfig();
+            chartInstance = new Chart(ctx, {
+                type: config.type,
+                data: config.data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#00D4FF',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'CSV Data Visualization',
+                            color: '#00FF88',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: currentChartType !== 'doughnut' && currentChartType !== 'bubble' ? {
+                        x: {
+                            ticks: {
+                                color: '#00D4FF'
+                            },
+                            grid: {
+                                color: 'rgba(0, 212, 255, 0.1)'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#00D4FF'
+                            },
+                            grid: {
+                                color: 'rgba(0, 212, 255, 0.1)'
+                            }
+                        }
+                    } : undefined
+                }
+            });
+        }
+
+        function changeChartType(type) {
+            currentChartType = type;
+
+            // Update button states
+            document.querySelectorAll('.chart-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            initializeChart();
+        }
+
+        function calculateStatistics() {
+            const xValues = csvData.map(d => d.x);
+            const yValues = csvData.map(d => d.y);
+
+            // Count
+            document.getElementById('stat-count').textContent = csvData.length;
+
+            // Mean
+            const xMean = (xValues.reduce((a, b) => a + b, 0) / xValues.length).toFixed(2);
+            const yMean = (yValues.reduce((a, b) => a + b, 0) / yValues.length).toFixed(2);
+            document.getElementById('stat-x-mean').textContent = xMean;
+            document.getElementById('stat-y-mean').textContent = yMean;
+
+            // Median
+            const xMedian = getMedian(xValues).toFixed(2);
+            const yMedian = getMedian(yValues).toFixed(2);
+            document.getElementById('stat-x-median').textContent = xMedian;
+            document.getElementById('stat-y-median').textContent = yMedian;
+
+            // Standard Deviation
+            const xStdDev = getStdDev(xValues).toFixed(2);
+            const yStdDev = getStdDev(yValues).toFixed(2);
+            document.getElementById('stat-x-stddev').textContent = xStdDev;
+            document.getElementById('stat-y-stddev').textContent = yStdDev;
+
+            // Min / Max
+            const xMin = Math.min(...xValues);
+            const xMax = Math.max(...xValues);
+            const yMin = Math.min(...yValues);
+            const yMax = Math.max(...yValues);
+            document.getElementById('stat-x-range').textContent = `${xMin} / ${xMax}`;
+            document.getElementById('stat-y-range').textContent = `${yMin} / ${yMax}`;
+        }
+
+        function getMedian(arr) {
+            const sorted = [...arr].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+
+        function getStdDev(arr) {
+            const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+            const variance = arr.reduce((a, val) => a + Math.pow(val - mean, 2), 0) / arr.length;
+            return Math.sqrt(variance);
+        }
+
+        // Load data on page load
+        window.addEventListener('load', loadCSVData);
+    </script>
+</body>
+</html>
